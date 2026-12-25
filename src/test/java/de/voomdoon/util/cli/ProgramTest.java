@@ -8,6 +8,7 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.assertj.core.api.AbstractStringAssert;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
@@ -17,7 +18,9 @@ import de.voomdoon.testing.tests.TestBase;
 import de.voomdoon.util.cli.args.Arguments;
 import de.voomdoon.util.cli.args.exception.argument.MissingCliArgumentException;
 import de.voomdoon.util.cli.args.exception.option.CliOptionException;
+import de.voomdoon.util.cli.args.exception.option.MissingCliOptionException;
 import de.voomdoon.util.cli.test.NoOpTestProgram;
+import de.voomdoon.util.cli.test.TestProgramWithMandatoryOption;
 import de.voomdoon.util.cli.test.TestProgramWithOptionWithLongNameAndValue;
 
 /**
@@ -97,6 +100,16 @@ class ProgramTest extends LoggingCheckingTestBase {
 			protected String getName() {
 				return "test-program";
 			}
+		}
+
+		/**
+		 * @since 0.2.0
+		 */
+		@Test
+		void test_mandatoryOptionMissing_printsHelp() throws Exception {
+			logTestStart();
+
+			initRunAndAssert(TestProgramWithMandatoryOption.class).contains("--" + TestProgramWithMandatoryOption.OPTION);
 		}
 
 		/**
@@ -300,6 +313,21 @@ class ProgramTest extends LoggingCheckingTestBase {
 			assertThat(TestProgram.INSTANCE).isPresent();
 			assertThat(TestProgram.INSTANCE.get().runProgramCallCount).hasValue(1);
 		}
+	}
+
+	/**
+	 * @since 0.2.0
+	 */
+	@Test
+	void testInit_mandatoryOptionMissing_withoutHelp_error() throws Exception {
+		logTestStart();
+
+		Program tested = new TestProgramWithMandatoryOption();
+
+		ThrowingCallable action = () -> tested.init(new String[0]);
+
+		assertThatThrownBy(action).isInstanceOf(MissingCliOptionException.class)
+				.hasMessageContaining(TestProgramWithMandatoryOption.OPTION);
 	}
 
 	/**

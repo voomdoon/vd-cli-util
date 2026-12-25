@@ -7,11 +7,13 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
 
 import de.voomdoon.testing.tests.TestBase;
 import de.voomdoon.util.cli.args.exception.option.CliOptionException;
 import de.voomdoon.util.cli.args.exception.option.MissingCliOptionException;
+import de.voomdoon.util.cli.args.exception.option.MissingCliOptionValueException;
 
 /**
  * Tests for {@link Arguments}.
@@ -57,6 +59,61 @@ class ArgumentsTest extends TestBase implements Consumer<Option> {
 
 		assertThatThrownBy(() -> new Arguments(args, options)).isInstanceOf(CliOptionException.class)
 				.hasMessageContaining(ANY_LONG_NAME).hasMessageContaining("value");
+	}
+
+	/**
+	 * @since 0.2.0
+	 */
+	@Test
+	void testConstructor_validationBypassOption_absent_mandatoryOptionMissing_error() throws Exception {
+		logTestStart();
+
+		String[] args = new String[0];
+		Option bypass = new OptionBuilder(this).longName("bypass").build();
+		Option mandatory = new OptionBuilder(this).longName(ANY_LONG_NAME).hasValue(ANY_VALUE_NAME).isMandatory()
+				.build();
+		Set<Option> options = Set.of(bypass, mandatory);
+
+		ThrowingCallable action = () -> new Arguments(args, options, bypass);
+
+		assertThatThrownBy(action).isInstanceOf(MissingCliOptionException.class).hasMessageContaining(ANY_LONG_NAME);
+	}
+
+	/**
+	 * @since 0.2.0
+	 */
+	@Test
+	void testConstructor_validationBypassOption_present_mandatoryOptionMissing_noError() throws Exception {
+		logTestStart();
+
+		String[] args = new String[] { "--bypass" };
+		Option bypass = new OptionBuilder(this).longName("bypass").build();
+		Option mandatory = new OptionBuilder(this).longName(ANY_LONG_NAME).hasValue(ANY_VALUE_NAME).isMandatory()
+				.build();
+		Set<Option> options = Set.of(bypass, mandatory);
+
+		Arguments actual = new Arguments(args, options, bypass);
+
+		assertThat(actual.hasOption(bypass)).isTrue();
+		assertThat(actual.hasOption(mandatory)).isFalse();
+	}
+
+	/**
+	 * @since 0.2.0
+	 */
+	@Test
+	void testConstructor_validationBypassOption_present_missingValue_error() throws Exception {
+		logTestStart();
+
+		String[] args = new String[] { "--bypass", "--" + ANY_LONG_NAME };
+		Option bypass = new OptionBuilder(this).longName("bypass").build();
+		Option withValue = new OptionBuilder(this).longName(ANY_LONG_NAME).hasValue(ANY_VALUE_NAME).build();
+		Set<Option> options = Set.of(bypass, withValue);
+
+		ThrowingCallable action = () -> new Arguments(args, options, bypass);
+
+		assertThatThrownBy(action).isInstanceOf(MissingCliOptionValueException.class)
+				.hasMessageContaining(ANY_LONG_NAME);
 	}
 
 	/**

@@ -52,10 +52,30 @@ public class Arguments {
 	 * @since 0.1.0
 	 */
 	public Arguments(String[] args, Set<Option> options) throws CliOptionException {
+		this(args, options, null);
+	}
+
+	/**
+	 * Creates parsed command line arguments.
+	 *
+	 * @param args
+	 *            command line arguments as {@link String} array
+	 * @param options
+	 *            {@link Set} of {@link Option}
+	 * @param validationBypassOption
+	 *            {@link Option} (e.g. help) that skips the check for mandatory options if supplied, may be {@code null}
+	 * @throws CliOptionException
+	 *             If an option is missing (unless bypassed) or an option value is missing.
+	 * @since 0.2.0
+	 */
+	public Arguments(String[] args, Set<Option> options, Option validationBypassOption) throws CliOptionException {
 		this.args = new LinkedList<>(Arrays.asList(args));
 
 		parseOptions(options);
-		validate(options);
+
+		if (validationBypassOption == null || !hasOption(validationBypassOption)) {
+			validate(options);
+		}
 	}
 
 	/**
@@ -165,8 +185,8 @@ public class Arguments {
 	/**
 	 * @param options
 	 *            {@link Set} of {@link Option}
-	 * @throws MissingCliArgumentException
-	 *             if a mandatory argument is missing
+	 * @throws MissingCliOptionException
+	 *             if a mandatory option is missing
 	 * @since 0.1.0
 	 */
 	private void validate(Set<Option> options) throws MissingCliOptionException {

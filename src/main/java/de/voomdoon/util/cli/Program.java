@@ -215,7 +215,7 @@ public abstract class Program {
 		// TODO rename to initProgram
 		initOptionsInternal();
 
-		arguments = new Arguments(args, options.options);
+		arguments = new Arguments(args, options.options, options.help);
 	}
 
 	/**

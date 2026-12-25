@@ -11,10 +11,13 @@ import org.junit.jupiter.api.Test;
 import de.voomdoon.testing.system.SystemPrintStreamCapturer;
 import de.voomdoon.testing.tests.TestBase;
 import de.voomdoon.util.cli.MainBaseTest.TestMainBases.TestMain;
+import de.voomdoon.util.cli.MainBaseTest.TestMainBases.TestMainWithSubProgramWithMandatoryOption;
 import de.voomdoon.util.cli.MainBaseTest.TestMainBases.TestMainWithTwoSubPrograms;
 import de.voomdoon.util.cli.MainBaseTest.TestPrograms.InvalidTestProgramWithoutMainMethod;
 import de.voomdoon.util.cli.MainBaseTest.TestPrograms.ValidTestProgram;
 import de.voomdoon.util.cli.ProgramTest.HelpTestBase;
+import de.voomdoon.util.cli.test.TestProgramWithMandatoryOption;
+import de.voomdoon.util.cli.testing.ProgramTestingUtil;
 
 /**
  * Tests for {@link MainBase}.
@@ -76,6 +79,22 @@ class MainBaseTest {
 			@Override
 			protected void registerSubMains() {
 				registerSubMain(SUB_KEY, ValidTestProgram.class);
+			}
+		}
+
+		/**
+		 * @author André Schulz
+		 *
+		 * @since 0.2.0
+		 */
+		public static class TestMainWithSubProgramWithMandatoryOption extends MainBase {
+
+			/**
+			 * @since 0.2.0
+			 */
+			@Override
+			protected void registerSubMains() {
+				registerSubMain(SUB_KEY, TestProgramWithMandatoryOption.class);
 			}
 		}
 
@@ -200,6 +219,23 @@ class MainBaseTest {
 			logTestStart();
 
 			initRunAndAssert(TestMain.class).contains(SUB_KEY);
+		}
+
+		/**
+		 * @since 0.2.0
+		 */
+		@Test
+		void test_subMain_mandatoryOptionMissing_printsSubMainHelp() throws Exception {
+			logTestStart();
+
+			ProgramTestingUtil.enableTestingMode();
+			MainBase main = new TestMainWithSubProgramWithMandatoryOption();
+			main.init(new String[] { SUB_KEY, "--help" });
+
+			SystemPrintStreamCapturer actual = SystemPrintStreamCapturer.run(() -> main.runProgram());
+
+			assertThat(actual).extracting(SystemPrintStreamCapturer::getOut).asString()
+					.contains("--" + TestProgramWithMandatoryOption.OPTION);
 		}
 	}
 
