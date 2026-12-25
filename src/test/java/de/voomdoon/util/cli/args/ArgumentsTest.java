@@ -11,6 +11,7 @@ import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
 
 import de.voomdoon.testing.tests.TestBase;
+import de.voomdoon.util.cli.args.Arguments.BypassOptionDetection;
 import de.voomdoon.util.cli.args.exception.option.CliOptionException;
 import de.voomdoon.util.cli.args.exception.option.MissingCliOptionException;
 import de.voomdoon.util.cli.args.exception.option.MissingCliOptionValueException;
@@ -117,8 +118,42 @@ class ArgumentsTest extends TestBase implements Consumer<Option> {
 	}
 
 	/**
+	 * @since 0.2.0
+	 */
+	@Test
+	void testConstructor_detectionAnywhere_bypassOptionAfterArgument_noError() throws Exception {
+		logTestStart();
+
+		String[] args = new String[] { "argument", "--bypass" };
+		Option bypass = new OptionBuilder(this).longName("bypass").build();
+		Option mandatory = new OptionBuilder(this).longName(ANY_LONG_NAME).isMandatory().build();
+		Set<Option> options = Set.of(bypass, mandatory);
+
+		Arguments actual = new Arguments(args, options, bypass, BypassOptionDetection.ANYWHERE);
+
+		assertThat(actual.hasOption(bypass)).isTrue();
+	}
+
+	/**
+	 * @since 0.2.0
+	 */
+	@Test
+	void testConstructor_detectionLeading_bypassOptionAfterArgument_error() throws Exception {
+		logTestStart();
+
+		String[] args = new String[] { "argument", "--bypass" };
+		Option bypass = new OptionBuilder(this).longName("bypass").build();
+		Option mandatory = new OptionBuilder(this).longName(ANY_LONG_NAME).isMandatory().build();
+		Set<Option> options = Set.of(bypass, mandatory);
+
+		ThrowingCallable action = () -> new Arguments(args, options, bypass, BypassOptionDetection.LEADING);
+
+		assertThatThrownBy(action).isInstanceOf(MissingCliOptionException.class).hasMessageContaining(ANY_LONG_NAME);
+	}
+
+	/**
 	 * DOCME add JavaDoc for method testGetOptionValue_error_mandatoryOptionMissing
-	 * 
+	 *
 	 * @since 0.1.0
 	 */
 	@Test

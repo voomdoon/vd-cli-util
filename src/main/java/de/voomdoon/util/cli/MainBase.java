@@ -3,6 +3,7 @@ package de.voomdoon.util.cli;
 import java.util.HashMap;
 import java.util.Map;
 
+import de.voomdoon.util.cli.args.Arguments.BypassOptionDetection;
 import de.voomdoon.util.cli.args.exception.argument.MissingCliArgumentException;
 import de.voomdoon.util.cli.args.exception.option.CliOptionException;
 
@@ -81,6 +82,16 @@ public abstract class MainBase extends Program {
 		super.init(args);
 
 		initSubMains();
+	}
+
+	/**
+	 * Arguments following the sub-main belong to the sub program, including the help option.
+	 *
+	 * @since 0.2.0
+	 */
+	@Override
+	BypassOptionDetection getHelpOptionDetection() {
+		return BypassOptionDetection.LEADING;
 	}
 
 	/**

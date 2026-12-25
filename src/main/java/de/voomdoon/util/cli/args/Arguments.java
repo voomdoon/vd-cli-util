@@ -27,6 +27,30 @@ import de.voomdoon.util.cli.args.exception.option.MissingCliOptionValueException
 public class Arguments {
 
 	/**
+	 * Where the validation bypass option is recognized.
+	 *
+	 * @author André Schulz
+	 *
+	 * @since 0.2.0
+	 */
+	public enum BypassOptionDetection {
+
+		/**
+		 * Also after positional or unknown arguments.
+		 *
+		 * @since 0.2.0
+		 */
+		ANYWHERE,
+
+		/**
+		 * Only among the options preceding positional and unknown arguments.
+		 *
+		 * @since 0.2.0
+		 */
+		LEADING
+	}
+
+	/**
 	 * Remaining positional arguments.
 	 *
 	 * @since 0.1.0
@@ -69,9 +93,34 @@ public class Arguments {
 	 * @since 0.2.0
 	 */
 	public Arguments(String[] args, Set<Option> options, Option validationBypassOption) throws CliOptionException {
+		this(args, options, validationBypassOption, BypassOptionDetection.LEADING);
+	}
+
+	/**
+	 * Creates parsed command line arguments.
+	 *
+	 * @param args
+	 *            command line arguments as {@link String} array
+	 * @param options
+	 *            {@link Set} of {@link Option}
+	 * @param validationBypassOption
+	 *            {@link Option} (e.g. help) that skips the check for mandatory options if supplied, may be {@code null}
+	 * @param bypassOptionDetection
+	 *            {@link BypassOptionDetection} of the bypass option
+	 * @throws CliOptionException
+	 *             If an option is missing (unless bypassed) or an option value is missing.
+	 * @since 0.2.0
+	 */
+	public Arguments(String[] args, Set<Option> options, Option validationBypassOption,
+			BypassOptionDetection bypassOptionDetection) throws CliOptionException {
 		this.args = new LinkedList<>(Arrays.asList(args));
 
 		parseOptions(options);
+
+		if (bypassOptionDetection == BypassOptionDetection.ANYWHERE && validationBypassOption != null
+				&& this.args.contains("--" + validationBypassOption.longName())) {
+			optionValues.put(validationBypassOption, "true");
+		}
 
 		if (validationBypassOption == null || !hasOption(validationBypassOption)) {
 			validate(options);

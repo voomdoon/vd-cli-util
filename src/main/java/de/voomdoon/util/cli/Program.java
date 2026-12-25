@@ -8,6 +8,7 @@ import java.util.function.Consumer;
 import de.voomdoon.logging.LogManager;
 import de.voomdoon.logging.Logger;
 import de.voomdoon.util.cli.args.Arguments;
+import de.voomdoon.util.cli.args.Arguments.BypassOptionDetection;
 import de.voomdoon.util.cli.args.Option;
 import de.voomdoon.util.cli.args.OptionBuilder;
 import de.voomdoon.util.cli.args.exception.argument.MissingCliArgumentException;
@@ -215,7 +216,17 @@ public abstract class Program {
 		// TODO rename to initProgram
 		initOptionsInternal();
 
-		arguments = new Arguments(args, options.options, options.help);
+		arguments = new Arguments(args, options.options, options.help, getHelpOptionDetection());
+	}
+
+	/**
+	 * Returns where the help option is recognized.
+	 *
+	 * @return {@link BypassOptionDetection}
+	 * @since 0.2.0
+	 */
+	BypassOptionDetection getHelpOptionDetection() {
+		return BypassOptionDetection.ANYWHERE;
 	}
 
 	/**

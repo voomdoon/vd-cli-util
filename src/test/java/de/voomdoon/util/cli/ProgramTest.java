@@ -113,6 +113,38 @@ class ProgramTest extends LoggingCheckingTestBase {
 		}
 
 		/**
+		 * @since 0.2.0
+		 */
+		@Test
+		void test_helpAfterPositionalArgument_printsHelp() throws Exception {
+			logTestStart();
+
+			Program tested = new TestProgramWithMandatoryOption();
+			tested.init(new String[] { "argument", HELP });
+
+			SystemPrintStreamCapturer actual = SystemPrintStreamCapturer.run(() -> tested.runProgram());
+
+			assertThat(actual).extracting(SystemPrintStreamCapturer::getOut).asString()
+					.contains("--" + TestProgramWithMandatoryOption.OPTION);
+		}
+
+		/**
+		 * @since 0.2.0
+		 */
+		@Test
+		void test_helpAfterUnknownOption_printsHelp() throws Exception {
+			logTestStart();
+
+			Program tested = new TestProgramWithMandatoryOption();
+			tested.init(new String[] { "--unknown", HELP });
+
+			SystemPrintStreamCapturer actual = SystemPrintStreamCapturer.run(() -> tested.runProgram());
+
+			assertThat(actual).extracting(SystemPrintStreamCapturer::getOut).asString()
+					.contains("--" + TestProgramWithMandatoryOption.OPTION);
+		}
+
+		/**
 		 * @since 0.1.0
 		 */
 		@Test
